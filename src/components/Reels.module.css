@@ -1,0 +1,112 @@
+.feed {
+  block-size: 100%; /* lấp đầy app-main, không tràn dưới header */
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  background: #000;
+}
+.card {
+  position: relative;
+  block-size: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  contain: layout paint;
+}
+/* Kích thước cố định → CLS = 0 */
+.video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  background: #000;
+}
+.overlay {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 1rem;
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  color: #fff;
+}
+.title { margin: 0; font-size: 1rem; }
+
+/* ---- Controls: ≥ 44×44, focus ring rõ trên nền video ---- */
+.controls {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  inset-block-end: 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 1;
+}
+.btn {
+  display: grid;
+  place-items: center;
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: 1.15rem;
+}
+.btn[aria-pressed='true'] { background: rgb(245 166 35 / 0.85); color: #111; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px #111; }
+.btn.endorse { padding-block: 0.35rem; line-height: 1.1; }
+.btn[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+.count { font-size: 0.75rem; font-weight: 700; }
+
+/* ---- Ticker: transform-only → GPU compositor ---- */
+.ticker {
+  margin-block-start: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 600 0.8rem/1.6 ui-monospace, 'Cascadia Code', monospace;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.5);
+}
+.nominal { color: #4ade80; }
+.marginal { color: #facc15; }
+.desync { color: #f87171; }
+.track {
+  display: inline-flex;
+  animation: marquee 12s linear infinite;
+  will-change: transform;
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; transform: none; }
+  .track > span + span { display: none; }
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.feed { position: relative; }
+.banner {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #7c2d12;
+  color: #fff;
+  font-size: 0.85rem;
+}
+.error { margin: 0.35rem 0 0; min-block-size: 1.2em; color: #fca5a5; font-size: 0.8rem; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; color: #9aa0a6; text-align: center; }

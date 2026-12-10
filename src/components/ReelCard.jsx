@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react';
+import TelemetryTicker from './TelemetryTicker.jsx';
+import { endorseReel } from '../lib/api.js';
+import { Pause, Play, ThumbsUp, Volume2, VolumeX } from 'lucide-react';
+import styles from './Reels.module.css';
+
+export default function ReelCard({ reel }) {
+  const containerRef = useRef(null);
+  const videoRef = useRef(null);
+  const [muted, setMuted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [count, setCount] = useState(reel.endorsements);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const ctrlRef = useRef(null);
+
+  // Hủy request đang bay khi unmount
+  useEffect(() => () => ctrlRef.current?.abort(), []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!video) return;
+        if (entry.isIntersecting) {
+          video.play().catch(() => {
+            // Autoplay có tiếng bị chặn → chuyển muted rồi phát lại
+            video.muted = true;
+            setMuted(true);
+            video.play().catch(() => {});
+          });
+        } else {
+          video.pause();
+        }
+      },
+      // root = feed (scroll container) → tỉ lệ tính theo khung reels, không bị header che
+      { root: containerRef.current?.parentElement ?? null, threshold: 0.75 },
+    );
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleMute = () => {
+    const next = !muted;
+    videoRef.current.muted = next;
+    setMuted(next);
+  };
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  const handleEndorse = async () => {
+    if (pending) return;
+    const ctrl = new AbortController();
+    ctrlRef.current = ctrl;
+    setPending(true);
+    setError(null);
+    try {
+      const updated = await endorseReel(reel._id, ctrl.signal);
+      setCount(updated.endorsements); // lấy số từ server, không tự +1
+    } catch (err) {
+      if (err.name !== 'AbortError') setError('Gửi ủng hộ thất bại, thử lại.');
+    } finally {
+      if (!ctrl.signal.aborted) setPending(false);
+    }
+  };
+
+  return (
+    <article ref={containerRef} className={styles.card} aria-label={reel.title}>
+      <video
+        ref={videoRef}
+        className={styles.video}
+        src={reel.videoUrl}
+        muted={muted}
+        loop
+        playsInline
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => setVideoFailed(true)}
+      />
+      {videoFailed && (
+        <p className={styles.fallback} role="status">Không phát được video (link hỏng hoặc trình duyệt không hỗ trợ MP4/H.264).</p>
+      )}
+
+      <div className={styles.controls}>
+        <button type="button" className={styles.btn} aria-label="Phát reel" aria-pressed={playing} onClick={togglePlay}>
+          {playing ? <Pause aria-hidden="true" size={22} /> : <Play aria-hidden="true" size={22} />}
+        </button>
+        <button type="button" className={styles.btn} aria-label="Tắt tiếng" aria-pressed={muted} onClick={toggleMute}>
+          {muted ? <VolumeX aria-hidden="true" size={22} /> : <Volume2 aria-hidden="true" size={22} />}
+        </button>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.endorse}`}
+          aria-label={`Ủng hộ kháng nghị, hiện có ${count} lượt`}
+          aria-disabled={pending}
+          onClick={handleEndorse}
+        >
+          <ThumbsUp aria-hidden="true" size={20} />
+          <span className={styles.count} aria-hidden="true">{count}</span>
+        </button>
+      </div>
+
+      <div className={styles.overlay}>
+        <h3 className={styles.title}>{reel.title}</h3>
+        <TelemetryTicker fps={reel.fps} verticalRecoilDeg={reel.verticalRecoilDeg} />
+        <p className={styles.error} role="alert">{error}</p>
+      </div>
+    </article>
+  );
+}

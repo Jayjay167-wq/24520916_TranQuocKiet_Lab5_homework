@@ -1,0 +1,63 @@
+/* Bỏ container cứng 800px → full viewport + container query */
+.evidence-container {
+  container: evidence / inline-size;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+  padding: clamp(0.75rem, 3cqi, 2rem);
+}
+.evidence-container h2 { margin: 0 0 0.75rem; font-size: clamp(1.1rem, 4cqi, 1.6rem); }
+.evidence-container .count { color: var(--muted); font-weight: 400; }
+
+.grid-layout {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(0.5rem, 2cqi, 1rem);
+  grid-template-columns: 1fr;
+}
+@container evidence (min-width: 520px) {
+  .grid-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container evidence (min-width: 900px) {
+  .grid-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.evidence-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  min-inline-size: 0;
+}
+.evidence-card h3 { margin: 0.5rem 0 0.25rem; font-size: 1rem; overflow-wrap: anywhere; }
+.evidence-card p { margin: 0; color: var(--muted); font-size: 0.875rem; }
+
+.tag { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem; text-transform: uppercase; background: var(--border); }
+.tag-aimbot { background: #c0392b; color: #fff; }
+.tag-wallhack { background: #8e44ad; color: #fff; }
+.tag-recoil { background: #1f6feb; color: #fff; }
+.tag-speedhack { background: #1e7d4f; color: #fff; }
+
+.filter-bar, .pagination { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pagination { justify-content: center; }
+
+/* Touch target ≥ 44×44 */
+.chip,
+.pagination button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.chip[aria-pressed='true'],
+.pagination button[aria-current='page'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+.pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+.empty { color: var(--muted); }
