@@ -3,6 +3,7 @@ import { useAppState } from '../context/useApp.js';
 import { auth } from '../lib/firebase.js';
 import { postMessage } from '../lib/api.js';
 import { ROOM_IDS } from '../data/rooms.js';
+import { asUntrustedData, looksLikeInjection, sanitizeUntrustedText } from '../agent/sanitize.js';
 
 const MAX_LEN = 500;
 
@@ -39,7 +40,13 @@ export function useWebMcpTools() {
         const clips = latest.current.evidenceList
           .filter((c) => (!p || c.player.toLowerCase() === p) && (!t || c.tag === t))
           .slice(0, n)
-          .map(({ _id, title, tag: ctag, player: cp, date }) => ({ _id, title, tag: ctag, player: cp, date }));
+          .map(({ _id, title, tag: ctag, player: cp, date }) => ({
+            _id,
+            title: asUntrustedData(title, { source: 'evidence.title', maxLength: 200 }),
+            tag: ctag,
+            player: cp,
+            date,
+          }));
         return { count: clips.length, clips };
       },
     });
@@ -60,13 +67,15 @@ export function useWebMcpTools() {
       async execute({ roomId, message } = {}, client) {
         // 1. Validate input từ agent (không tin tưởng)
         if (!ROOM_IDS.includes(roomId)) throw new Error(`roomId không hợp lệ: ${roomId}`);
-        const text = typeof message === 'string' ? message.trim() : '';
+        // (HW2-T3) bỏ ký tự ẩn/điều khiển; quá dài thì reject chứ không âm thầm cắt
+        const text = typeof message === 'string' ? sanitizeUntrustedText(message, { maxLength: 4000 }) : '';
         if (!text || text.length > MAX_LEN) throw new Error(`message phải 1–${MAX_LEN} ký tự`);
+        const warning = looksLikeInjection(text) ? '⚠ Tin có câu giống lệnh điều khiển AI. Đọc kỹ!\n\n' : '';
 
         // 2. Consent gate — chưa xác nhận thì KHÔNG có request nào
         const ask = client?.requestUserInteraction ?? mc.requestUserInteraction;
         const confirmed = await ask(() =>
-          window.confirm(`AI agent muốn gửi vào phòng "${roomId}":\n\n"${text}"\n\nĐồng ý gửi?`),
+          window.confirm(`${warning}AI agent muốn gửi vào phòng "${roomId}":\n\n"${text}"\n\nĐồng ý gửi?`),
         );
         if (!confirmed) throw new Error('Action canceled by user');
 

@@ -1,6 +1,7 @@
 // HW2-T2: tool GHI draftCommunityAppeal — readOnlyHint: false
 // Thứ tự bắt buộc: zod validate → requestUserInteraction (consent) → POST. Sai ở bước nào thì dừng ở bước đó.
 import { z } from 'zod';
+import { looksLikeInjection, sanitizeUntrustedText } from './sanitize.js';
 
 export const APPEAL_PLAYERS = ['Himass', 'TanVuu'];
 
@@ -52,16 +53,26 @@ export function createAppealTool({ createAppeal, getToken, confirm = defaultConf
 
     async execute(args, client) {
       // 1. Validate — input từ agent là không tin cậy; sai thì reject trước khi hỏi consent
-      const parsed = draftAppealSchema.safeParse(args ?? {});
+      // (HW2-T3) text có thể bê từ chat → bỏ ký tự ẩn/điều khiển; cắt cứng 4000 để chặn payload khổng lồ,
+      // giới hạn thật (120 / 2000) do zod kiểm và REJECT chứ không âm thầm cắt
+      const cleaned = { ...(args ?? {}) };
+      for (const key of ['title', 'summary']) {
+        if (typeof cleaned[key] === 'string') cleaned[key] = sanitizeUntrustedText(cleaned[key], { maxLength: 4000 });
+      }
+      const parsed = draftAppealSchema.safeParse(cleaned);
       if (!parsed.success) throw new ToolInputError(parsed.error.issues);
       const draft = parsed.data;
 
       // 2. Consent gate — chưa có "đồng ý" thì không có request mạng nào
       const ask = client?.requestUserInteraction ?? fallbackRequestUserInteraction;
       if (typeof ask !== 'function') throw new Error('Không hỏi được xác nhận người dùng → không thực hiện');
+      const warning = looksLikeInjection(`${draft.title}\n${draft.summary}`)
+        ? '⚠ Nội dung có câu giống lệnh điều khiển AI (có thể là prompt injection từ chat). Đọc kỹ trước khi đồng ý.\n\n'
+        : '';
       const confirmed = await ask(() =>
         confirm(
-          `AI agent muốn tạo BẢN NHÁP kháng nghị cho ${draft.player}:\n\n` +
+          warning +
+            `AI agent muốn tạo BẢN NHÁP kháng nghị cho ${draft.player}:\n\n` +
             `Tiêu đề: ${draft.title}\n\n${draft.summary}\n\nĐồng ý lưu bản nháp?`,
         ),
       );

@@ -1,6 +1,7 @@
 // WebMCP registry cho Evidence Copilot (HW2).
 // Tool là factory nhận deps (api, ...) → test được mà không cần trình duyệt / Firebase.
 import { telemetryStatus } from '../lib/telemetry.js';
+import { asUntrustedData, UNTRUSTED_NOTICE } from './sanitize.js';
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 // Lệch handcam ↔ màn hình quá ngưỡng này thì handcam không đủ tin cậy để đối chiếu (chọn 100 ms ≈ 6 frame @60fps)
@@ -55,7 +56,12 @@ export function createReadTools({ api }) {
         const reelId = requireReelId(args);
         const [log, t] = await Promise.all([api.getReelBanLog(reelId), api.getReelTelemetry(reelId)]);
         const telemetry = summarizeTelemetry(t);
-        const events = (log.banLog ?? []).map((e) => ({ at: e.at, action: e.action, note: e.note ?? '' }));
+        // note là text ngoài (người nhập) → sanitize + cắt 280 ký tự, đánh dấu untrusted
+        const events = (log.banLog ?? []).map((e) => ({
+          at: e.at,
+          action: e.action,
+          note: asUntrustedData(e.note, { source: 'banLog.note', maxLength: 280 }),
+        }));
         const ban = events.find((e) => e.action === 'ban') ?? null;
         const appealed = events.some((e) => e.action === 'appeal' && ban && new Date(e.at) >= new Date(ban.at));
 
@@ -76,6 +82,7 @@ export function createReadTools({ api }) {
           syncToleranceMs: SYNC_TOLERANCE_MS,
           handcamReliable,
           verdict,
+          notice: UNTRUSTED_NOTICE,
         };
       },
     },
