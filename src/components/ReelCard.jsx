@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import TelemetryTicker from './TelemetryTicker.jsx';
 import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
+import AppealSignButton from './AppealSignButton.jsx';
 import { DEFAULT_ZONE } from '../lib/telemetry.js';
 import { endorseReel } from '../lib/api.js';
 import { Pause, Play, ThumbsUp, Volume2, VolumeX } from 'lucide-react';
@@ -109,6 +110,7 @@ export default function ReelCard({ reel }) {
           <ThumbsUp aria-hidden="true" size={20} />
           <span className={styles.count} aria-hidden="true">{count}</span>
         </button>
+        <AppealSignButton reelId={reel._id} initialCount={reel.appealSignatures ?? 0} />
       </div>
 
       <div className={styles.overlay}>

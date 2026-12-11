@@ -34,6 +34,8 @@ const evidenceReelSchema = new mongoose.Schema(
       },
     },
     endorsements: { type: Number, default: 0, min: 0 },
+    // Chữ ký kháng nghị — chỉ tăng qua POST /:id/signatures (idempotent)
+    appealSignatures: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 );

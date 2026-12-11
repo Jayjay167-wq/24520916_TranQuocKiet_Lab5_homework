@@ -11,7 +11,13 @@ async function request(path, { method = 'GET', signal, token, body } = {}) {
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    // Giữ status + body để caller phân biệt 409 (đã ký) / 401 / 404…
+    const err = new Error(`HTTP ${res.status}`);
+    err.status = res.status;
+    err.body = await res.json().catch(() => null);
+    throw err;
+  }
   return res.json();
 }
 
@@ -24,6 +30,8 @@ export const getReels = ({ player, stage } = {}, signal) => {
   return request(`/api/v2/reels${query}`, { signal });
 };
 export const endorseReel = (id, signal) => request(`/api/v2/reels/${id}/endorse`, { method: 'PATCH', signal });
+export const signAppeal = (id, token, signal) =>
+  request(`/api/v2/reels/${id}/signatures`, { method: 'POST', token, signal });
 
 const roomPath = (roomId) => `/api/v2/rooms/${encodeURIComponent(roomId)}/messages`;
 export const getMessages = (roomId, token, signal) => request(roomPath(roomId), { token, signal });

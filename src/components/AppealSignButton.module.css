@@ -1,0 +1,17 @@
+.wrap { position: relative; }
+/* Thông báo hiện bên trái nút, không đè cột nút và không đổi layout */
+.notice,
+.noticeHidden {
+  position: absolute;
+  inset-inline-end: calc(100% + 0.5rem);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.noticeHidden { padding: 0; background: none; }
