@@ -1,0 +1,58 @@
+/* Góc trên-trái. Bề rộng tối đa chừa cột nút bên phải (0.75rem lề + 48px nút + 0.75rem lề) + 0.5rem khe
+   → không bao giờ đè nút điều khiển dù màn hình hẹp/thấp */
+.hud {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  max-inline-size: min(18rem, calc(100% - 0.75rem - 48px - 0.75rem - 0.5rem - 0.75rem));
+  z-index: 1;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.68);
+  color: #fff;
+  font: 500 0.78rem/1.35 ui-monospace, 'Cascadia Code', monospace;
+  pointer-events: none; /* video bên dưới vẫn nhận click… */
+}
+.zone { pointer-events: auto; } /* …trừ select */
+
+.head { display: flex; align-items: center; gap: 0.5rem; }
+.badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0b0b0b; /* chữ tối trên nền sáng → contrast ≥ 4.5:1 */
+}
+.nominal { background: #4ade80; }
+.marginal { background: #facc15; }
+.desync { background: #f87171; }
+
+.zone {
+  margin-inline-start: auto;
+  min-block-size: 32px;
+  padding: 0 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+}
+.zone:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 0.25rem 0.85rem; margin: 0.4rem 0 0; }
+.stats div { display: flex; gap: 0.3rem; }
+.stats dt { color: #cbd5e1; }
+.stats dd { margin: 0; font-weight: 700; }
+
+.variance { margin: 0.3rem 0 0; color: #e2e8f0; }
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

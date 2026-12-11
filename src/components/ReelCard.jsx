@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import TelemetryTicker from './TelemetryTicker.jsx';
+import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
+import { DEFAULT_ZONE } from '../lib/telemetry.js';
 import { endorseReel } from '../lib/api.js';
 import { Pause, Play, ThumbsUp, Volume2, VolumeX } from 'lucide-react';
 import styles from './Reels.module.css';
@@ -13,6 +15,7 @@ export default function ReelCard({ reel }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [zone, setZone] = useState(DEFAULT_ZONE);
   const ctrlRef = useRef(null);
 
   // Hủy request đang bay khi unmount
@@ -86,6 +89,8 @@ export default function ReelCard({ reel }) {
       {videoFailed && (
         <p className={styles.fallback} role="status">Không phát được video (link hỏng hoặc trình duyệt không hỗ trợ MP4/H.264).</p>
       )}
+
+      <RecoilTelemetryHud telemetry={reel} zone={zone} onZoneChange={setZone} />
 
       <div className={styles.controls}>
         <button type="button" className={styles.btn} aria-label="Phát reel" aria-pressed={playing} onClick={togglePlay}>

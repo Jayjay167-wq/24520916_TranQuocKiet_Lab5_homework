@@ -1,10 +1,11 @@
+import { telemetryStatus } from '../lib/telemetry.js';
 import styles from './Reels.module.css';
 
 // Ticker thuần CSS @keyframes — thay react-ticker / MUI v4
-const status = (fps) => (fps >= 59.4 ? 'NOMINAL' : fps >= 55 ? 'MARGINAL' : 'DESYNC');
+// Ngưỡng badge dùng chung với RecoilTelemetryHud (src/lib/telemetry.js)
 
 export default function TelemetryTicker({ fps, verticalRecoilDeg }) {
-  const state = status(fps);
+  const state = telemetryStatus(fps);
   const text = `FPS ${fps.toFixed(1)} · RECOIL ${verticalRecoilDeg.toFixed(1)}° · STATUS ${state}`;
   return (
     <div className={`${styles.ticker} ${styles[state.toLowerCase()]}`}>
