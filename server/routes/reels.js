@@ -48,6 +48,18 @@ router.get('/:id/telemetry', async (req, res) => {
   res.json(t);
 });
 
+// GET /api/v2/reels/:id/ban-log — mốc ban/kháng nghị, sắp theo thời gian (HW2: compareBanTimeline)
+router.get('/:id/ban-log', async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(404).json({ error: 'Reel not found' });
+  }
+  const reel = await EvidenceReel.findById(id).select('player stage banLog').lean();
+  if (!reel) return res.status(404).json({ error: 'Reel not found' });
+  const banLog = [...(reel.banLog ?? [])].sort((a, b) => new Date(a.at) - new Date(b.at));
+  res.json({ _id: reel._id, player: reel.player, stage: reel.stage, banLog });
+});
+
 router.patch('/:id/endorse', async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {

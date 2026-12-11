@@ -6,10 +6,12 @@ import EvidenceGrid from './components/EvidenceGrid.jsx';
 import ReelsFeed from './components/ReelsFeed.jsx';
 import ChatRoom from './components/ChatRoom.jsx';
 import { useWebMcpTools } from './hooks/useWebMcpTools.js';
+import { useWebMcpRegistry } from './agent/useWebMcpRegistry.js';
 
 function Shell() {
   const { activeTab } = useAppState();
   useWebMcpTools();
+  useWebMcpRegistry();
   return (
     <div className="app-shell">
       <header className="app-header">
