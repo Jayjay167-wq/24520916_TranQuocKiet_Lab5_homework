@@ -36,6 +36,8 @@ export const signAppeal = (id, token, signal) =>
 const reelPath = (id, sub) => `/api/v2/reels/${encodeURIComponent(id)}/${sub}`;
 export const getReelTelemetry = (id, signal) => request(reelPath(id, 'telemetry'), { signal });
 export const getReelBanLog = (id, signal) => request(reelPath(id, 'ban-log'), { signal });
+export const createAppeal = (body, token, signal) =>
+  request('/api/v2/appeals', { method: 'POST', token, signal, body });
 
 const roomPath = (roomId) => `/api/v2/rooms/${encodeURIComponent(roomId)}/messages`;
 export const getMessages = (roomId, token, signal) => request(roomPath(roomId), { token, signal });

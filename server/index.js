@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import reelsRouter from './routes/reels.js';
 import roomsRouter from './routes/rooms.js';
 import signaturesRouter from './routes/signatures.js';
+import appealsRouter from './routes/appeals.js';
 import { AppealSignature } from './models/AppealSignature.js';
 import { startMessageStream } from './changeStream.js';
 
@@ -18,6 +19,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/v2/reels/:id/signatures', signaturesRouter);
 app.use('/api/v2/reels', reelsRouter);
 app.use('/api/v2/rooms', roomsRouter);
+app.use('/api/v2/appeals', appealsRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, _next) => {
