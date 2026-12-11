@@ -1,8 +1,9 @@
 import mongoose from 'mongoose';
+import { ROOM_IDS } from '../lib/rooms.js';
 
 const messageSchema = new mongoose.Schema(
   {
-    roomId: { type: String, required: true, trim: true, match: /^[a-z0-9-]{1,40}$/ },
+    roomId: { type: String, required: true, trim: true, enum: ROOM_IDS },
     senderUid: { type: String, required: true },
     senderName: { type: String, required: true, trim: true, maxlength: 80 },
     role: { type: String, enum: ['user', 'agent', 'moderator'], default: 'user' },

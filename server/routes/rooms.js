@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { Message } from '../models/Message.js';
 import { verifyFirebaseToken } from '../middleware/auth.js';
+import { isValidRoom } from '../lib/rooms.js';
 
 const router = Router();
-const ROOM_RE = /^[a-z0-9-]{1,40}$/;
 
 router.use('/:roomId/messages', verifyFirebaseToken, (req, res, next) => {
-  if (!ROOM_RE.test(req.params.roomId)) return res.status(400).json({ error: 'Invalid roomId' });
+  // Chỉ 2 room hợp lệ — room lạ (kể cả 'hen-ho' cũ) → 404
+  if (!isValidRoom(req.params.roomId)) return res.status(404).json({ error: 'Room not found' });
   next();
 });
 

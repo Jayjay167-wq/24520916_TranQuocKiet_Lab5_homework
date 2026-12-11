@@ -15,7 +15,7 @@ Public (không cần token):
 Cần header `Authorization: Bearer <Firebase ID token>` (thiếu/sai → 401):
 - POST  /api/v2/reels/:id/signatures          — ký kháng nghị, idempotent: lần đầu 201, ký lại 409.
 - POST  /api/v2/appeals                       — tạo BẢN NHÁP kháng nghị. Body `{ reelId, player, title(5–120), summary(20–2000) }`, field khác → 400. Luôn status "draft".
-- GET   /api/v2/rooms/:roomId/messages        — 50 tin gần nhất. roomId: appeal-hub | hen-ho.
+- GET   /api/v2/rooms/:roomId/messages        — 50 tin gần nhất. roomId: appeal-hub | hen-ho-nhung-khong-yeu (room khác → 404).
 - POST  /api/v2/rooms/:roomId/messages        — body `{ "text": string(1–1000), "role": "user" | "agent" }`.
 
 Realtime: Pusher channel `room-<roomId>`, event `new-message`.

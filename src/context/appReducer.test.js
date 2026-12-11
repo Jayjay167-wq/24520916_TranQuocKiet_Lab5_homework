@@ -76,7 +76,7 @@ describe('appReducer', () => {
 
   it('SET_ROOM đổi room thì xoá messages cũ', () => {
     const s0 = deepFreeze({ ...initialState, messages: [{ _id: 'm1' }] });
-    const next = appReducer(s0, { type: ACTIONS.SET_ROOM, payload: 'hen-ho' });
-    expect(next).toMatchObject({ roomId: 'hen-ho', messages: [] });
+    const next = appReducer(s0, { type: ACTIONS.SET_ROOM, payload: 'hen-ho-nhung-khong-yeu' });
+    expect(next).toMatchObject({ roomId: 'hen-ho-nhung-khong-yeu', messages: [] });
   });
 });
