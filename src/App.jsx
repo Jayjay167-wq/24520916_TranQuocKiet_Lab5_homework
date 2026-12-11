@@ -5,6 +5,7 @@ import TabBar from './components/TabBar.jsx';
 import EvidenceGrid from './components/EvidenceGrid.jsx';
 import ReelsFeed from './components/ReelsFeed.jsx';
 import ChatRoom from './components/ChatRoom.jsx';
+import AgentPanel from './components/AgentPanel.jsx';
 import { useWebMcpTools } from './hooks/useWebMcpTools.js';
 import { useWebMcpRegistry } from './agent/useWebMcpRegistry.js';
 
@@ -24,6 +25,7 @@ function Shell() {
         {activeTab === 'reels' && <ReelsFeed />}
         {activeTab === 'chat' && <ChatRoom />}
       </main>
+      <AgentPanel />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { auth } from '../lib/firebase.js';
 import { postMessage } from '../lib/api.js';
 import { ROOM_IDS } from '../data/rooms.js';
 import { asUntrustedData, looksLikeInjection, sanitizeUntrustedText } from '../agent/sanitize.js';
+import { withActivity } from '../agent/activityLog.js';
 
 const MAX_LEN = 500;
 
@@ -20,7 +21,7 @@ export function useWebMcpTools() {
     if (!('modelContext' in navigator)) return;
     const mc = navigator.modelContext;
 
-    mc.registerTool({
+    mc.registerTool(withActivity({
       name: 'searchEvidenceClips',
       description: 'Tìm clip bằng chứng theo player và/hoặc tag (aimbot, wallhack, recoil, speedhack).',
       inputSchema: {
@@ -49,9 +50,9 @@ export function useWebMcpTools() {
           }));
         return { count: clips.length, clips };
       },
-    });
+    }));
 
-    mc.registerTool({
+    mc.registerTool(withActivity({
       name: 'sendSupportMessage',
       description: 'Gửi tin nhắn ủng hộ vào phòng chat công khai. Cần người dùng xác nhận.',
       inputSchema: {
@@ -86,7 +87,7 @@ export function useWebMcpTools() {
         const saved = await postMessage(roomId, { text, role: 'agent' }, token);
         return { ok: true, _id: saved._id };
       },
-    });
+    }));
 
     return () => {
       mc.unregisterTool('searchEvidenceClips');

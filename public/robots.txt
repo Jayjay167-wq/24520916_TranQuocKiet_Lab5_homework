@@ -1,0 +1,8 @@
+# UIT-S3T Lab 5 — #JusticeForHimassTanVuu Evidence Hub
+# Trang giao diện cho phép crawl; REST API không dành cho crawler.
+# AI agent: đọc /llms.txt để biết endpoint, tool WebMCP, consent và rate limit.
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
