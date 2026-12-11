@@ -10,9 +10,9 @@ Public (không cần token):
 - GET   /api/v2/reels?player=&stage=          — tối đa 50 reel. player: Himass | TanVuu; stage: qualifier | group | final. Giá trị sai → 400.
 - GET   /api/v2/reels/:id/telemetry           — { player, stage, fps, verticalRecoilDeg, syncOffsetMs }. Sai id → 404.
 - GET   /api/v2/reels/:id/ban-log             — { player, stage, banLog: [{ at, action: ban|appeal|review|unban, note }] } sắp theo thời gian.
-- PATCH /api/v2/reels/:id/endorse             — +1 endorsement (atomic $inc).
 
-Cần header `Authorization: Bearer <Firebase ID token>` (thiếu/sai → 401):
+Cần header `Authorization: Bearer <Firebase ID token>` (thiếu/sai → 401) — mọi route ghi:
+- PATCH /api/v2/reels/:id/endorse             — +1 endorsement (atomic $inc).
 - POST  /api/v2/reels/:id/signatures          — ký kháng nghị, idempotent: lần đầu 201, ký lại 409.
 - POST  /api/v2/appeals                       — tạo BẢN NHÁP kháng nghị. Body `{ reelId, player, title(5–120), summary(20–2000) }`, field khác → 400. Luôn status "draft".
 - GET   /api/v2/rooms/:roomId/messages        — 50 tin gần nhất. roomId: appeal-hub | hen-ho-nhung-khong-yeu (room khác → 404).

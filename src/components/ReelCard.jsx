@@ -4,10 +4,12 @@ import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
 import AppealSignButton from './AppealSignButton.jsx';
 import { DEFAULT_ZONE } from '../lib/telemetry.js';
 import { endorseReel } from '../lib/api.js';
+import { useAuthUser } from '../hooks/useAuthUser.js';
 import { Pause, Play, ThumbsUp, Volume2, VolumeX } from 'lucide-react';
 import styles from './Reels.module.css';
 
 export default function ReelCard({ reel }) {
+  const user = useAuthUser();
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const [muted, setMuted] = useState(false);
@@ -59,15 +61,21 @@ export default function ReelCard({ reel }) {
 
   const handleEndorse = async () => {
     if (pending) return;
+    if (!user) {
+      setError('Đăng nhập (tab Chat) để ủng hộ kháng nghị.');
+      return;
+    }
     const ctrl = new AbortController();
     ctrlRef.current = ctrl;
     setPending(true);
     setError(null);
     try {
-      const updated = await endorseReel(reel._id, ctrl.signal);
+      const token = await user.getIdToken();
+      const updated = await endorseReel(reel._id, token, ctrl.signal);
       setCount(updated.endorsements); // lấy số từ server, không tự +1
     } catch (err) {
-      if (err.name !== 'AbortError') setError('Gửi ủng hộ thất bại, thử lại.');
+      if (err.name === 'AbortError') return;
+      setError(err.status === 401 ? 'Phiên đăng nhập hết hạn, đăng nhập lại.' : 'Gửi ủng hộ thất bại, thử lại.');
     } finally {
       if (!ctrl.signal.aborted) setPending(false);
     }
@@ -86,7 +94,10 @@ export default function ReelCard({ reel }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setVideoFailed(true)}
-      />
+      >
+        {/* Clip handcam không có lời thoại — track mô tả để đạt yêu cầu caption (a11y) */}
+        <track kind="captions" src="/captions/handcam-vi.vtt" srcLang="vi" label="Tiếng Việt" default />
+      </video>
       {videoFailed && (
         <p className={styles.fallback} role="status">Không phát được video (link hỏng hoặc trình duyệt không hỗ trợ MP4/H.264).</p>
       )}

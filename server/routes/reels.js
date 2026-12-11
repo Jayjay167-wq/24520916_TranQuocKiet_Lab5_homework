@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { EvidenceReel, PLAYERS } from '../models/EvidenceReel.js';
+import { verifyFirebaseToken } from '../middleware/auth.js';
 
 const router = Router();
 const STAGE_RE = /^[a-z0-9-]+$/;
@@ -60,7 +61,8 @@ router.get('/:id/ban-log', async (req, res) => {
   res.json({ _id: reel._id, player: reel.player, stage: reel.stage, banLog });
 });
 
-router.patch('/:id/endorse', async (req, res) => {
+// Route GHI → bắt buộc Firebase token (HW3-T3)
+router.patch('/:id/endorse', verifyFirebaseToken, async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
     return res.status(404).json({ error: 'Reel not found' });

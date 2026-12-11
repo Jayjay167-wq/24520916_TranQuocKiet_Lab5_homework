@@ -33,6 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; }
 .app-header h1 { margin: 0; font-size: 1.25rem; }
 .app-main { padding: 0; }
+.tab-panel { block-size: 100%; }
 
 .theme-toggle,
 .tab { min-inline-size: 44px; min-block-size: 44px; }

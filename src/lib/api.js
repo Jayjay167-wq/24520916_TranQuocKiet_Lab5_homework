@@ -29,7 +29,8 @@ export const getReels = ({ player, stage } = {}, signal) => {
   const query = qs.toString() ? `?${qs}` : '';
   return request(`/api/v2/reels${query}`, { signal });
 };
-export const endorseReel = (id, signal) => request(`/api/v2/reels/${id}/endorse`, { method: 'PATCH', signal });
+export const endorseReel = (id, token, signal) =>
+  request(`/api/v2/reels/${id}/endorse`, { method: 'PATCH', token, signal });
 export const signAppeal = (id, token, signal) =>
   request(`/api/v2/reels/${id}/signatures`, { method: 'POST', token, signal });
 

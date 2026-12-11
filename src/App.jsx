@@ -20,10 +20,13 @@ function Shell() {
         <ThemeToggle />
       </header>
       <TabBar />
-      <main id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="app-main">
-        {activeTab === 'evidence' && <EvidenceGrid />}
-        {activeTab === 'reels' && <ReelsFeed />}
-        {activeTab === 'chat' && <ChatRoom />}
+      {/* <main> giữ landmark; role tabpanel đặt ở div bên trong (main không được đổi role) */}
+      <main className="app-main">
+        <div id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="tab-panel">
+          {activeTab === 'evidence' && <EvidenceGrid />}
+          {activeTab === 'reels' && <ReelsFeed />}
+          {activeTab === 'chat' && <ChatRoom />}
+        </div>
       </main>
       <AgentPanel />
     </div>

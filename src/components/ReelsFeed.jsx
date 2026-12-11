@@ -36,7 +36,9 @@ export default function ReelsFeed() {
   const reels = offline || !result ? MOCK_REELS.filter(matches(filters)) : result.data;
 
   return (
-    <section className={styles.view} aria-label="Reels bằng chứng">
+    <section className={styles.view} aria-labelledby="reels-heading">
+      {/* h2 ẩn để thứ tự heading h1 → h2 → h3 (ReelCard) không bị nhảy cấp */}
+      <h2 id="reels-heading" className={styles.srOnly}>Reels bằng chứng</h2>
       <ReelFilters value={filters} onChange={setFilters} />
       {offline && (
         <p className={styles.banner} role="status">Không kết nối được API — đang dùng dữ liệu mẫu.</p>

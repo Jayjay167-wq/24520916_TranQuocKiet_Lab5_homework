@@ -2,46 +2,13 @@
 // Dùng: npm run idempotency -- [reelId] [N]
 // Token (chọn 1):
 //   a) $env:ID_TOKEN="<Firebase ID token>"  (lấy từ trình duyệt đã đăng nhập)
-//   b) để trống → script tự tạo user test qua firebase-admin, cần trong .env:
-//      FIREBASE_SERVICE_ACCOUNT_PATH + VITE_FIREBASE_API_KEY; xong thì tự xoá user test
-import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+//   b) để trống → script tự tạo user test (scripts/lib/testAuth.js), cần VITE_FIREBASE_API_KEY
+//      + service account (FIREBASE_SERVICE_ACCOUNT_JSON hoặc server/serviceAccount.json); xong tự xoá user test
+import { getTestAuth } from './lib/testAuth.js';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.API_URL ?? 'http://localhost:5000';
 const [argId, argN] = process.argv.slice(2);
 const N = Number(argN ?? 50);
-
-async function mintTestUserToken() {
-  const keyPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-  const apiKey = process.env.VITE_FIREBASE_API_KEY;
-  if (!keyPath || !apiKey) {
-    throw new Error('Cần ID_TOKEN, hoặc FIREBASE_SERVICE_ACCOUNT_PATH + VITE_FIREBASE_API_KEY trong .env');
-  }
-  // Path trong .env có thể tương đối theo root hoặc theo server/ (server chạy với cwd = server/)
-  const keyFile = [resolve(ROOT, keyPath), resolve(ROOT, 'server', keyPath)].find(existsSync);
-  if (!keyFile) throw new Error(`Không thấy service account: ${keyPath}`);
-
-  // firebase-admin chỉ cài trong server/node_modules
-  const require = createRequire(resolve(ROOT, 'server', 'package.json'));
-  const { initializeApp, cert } = require('firebase-admin/app');
-  const { getAuth } = require('firebase-admin/auth');
-  const app = initializeApp({ credential: cert(JSON.parse(readFileSync(keyFile, 'utf8'))) }, 'idempotency-test');
-  const adminAuth = getAuth(app);
-
-  const uid = `idem-test-${Date.now()}`; // user mới mỗi lần chạy → chắc chắn chưa ký
-  const customToken = await adminAuth.createCustomToken(uid);
-  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${apiKey}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token: customToken, returnSecureToken: true }),
-  });
-  if (!res.ok) throw new Error(`signInWithCustomToken → HTTP ${res.status}: ${await res.text()}`);
-  const { idToken } = await res.json();
-  return { idToken, fresh: true, cleanup: () => adminAuth.deleteUser(uid).catch(() => {}) };
-}
 
 const listReels = async () => {
   const res = await fetch(`${BASE}/api/v2/reels`);
@@ -56,9 +23,7 @@ if (!id || !reels.some((r) => r._id === id)) {
   throw new Error('Không có reel — chạy `npm run seed` trong server/ trước (hoặc reelId sai)');
 }
 
-const auth = process.env.ID_TOKEN
-  ? { idToken: process.env.ID_TOKEN, fresh: false, cleanup: async () => {} }
-  : await mintTestUserToken();
+const auth = await getTestAuth('idem-test');
 
 try {
   const before = countOf(reels, id);

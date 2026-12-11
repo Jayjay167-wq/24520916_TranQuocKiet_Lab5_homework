@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "race": "node scripts/race-test.js",
+    "race": "node --env-file=.env scripts/race-test.js",
     "idempotency": "node --env-file=.env scripts/idempotency-test.js"
   },
   "dependencies": {

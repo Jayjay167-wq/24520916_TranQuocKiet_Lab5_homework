@@ -12,8 +12,17 @@ import { rateLimit } from './middleware/rateLimit.js';
 const { PORT = 5000, MONGODB_URI, CLIENT_ORIGIN = 'http://localhost:5173' } = process.env;
 if (!MONGODB_URI) throw new Error('Thiếu MONGODB_URI trong .env');
 
+// CLIENT_ORIGIN có thể là danh sách, cách nhau bằng dấu phẩy (vd domain Vercel + localhost)
+const allowedOrigins = CLIENT_ORIGIN.split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 const app = express();
-app.use(cors({ origin: CLIENT_ORIGIN }));
+// Render đặt app sau 1 reverse proxy → tin X-Forwarded-For đúng 1 hop: req.ip = IP thật
+// (rate limit + voterHash theo IP mới đúng; không để 'true' vì client tự giả header được)
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '32kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
