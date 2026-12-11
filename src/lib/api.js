@@ -15,7 +15,14 @@ async function request(path, { method = 'GET', signal, token, body } = {}) {
   return res.json();
 }
 
-export const getReels = (signal) => request('/api/v2/reels', { signal });
+// filters: { player?, stage? } — bỏ qua giá trị rỗng; signal để huỷ request cũ khi đổi filter
+export const getReels = ({ player, stage } = {}, signal) => {
+  const qs = new URLSearchParams();
+  if (player) qs.set('player', player);
+  if (stage) qs.set('stage', stage);
+  const query = qs.toString() ? `?${qs}` : '';
+  return request(`/api/v2/reels${query}`, { signal });
+};
 export const endorseReel = (id, signal) => request(`/api/v2/reels/${id}/endorse`, { method: 'PATCH', signal });
 
 const roomPath = (roomId) => `/api/v2/rooms/${encodeURIComponent(roomId)}/messages`;
