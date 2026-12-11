@@ -17,3 +17,5 @@ serviceAccount.json
 *firebase-adminsdk*.json
 
 Claude outputs/
+
+PROMPTS*.md
